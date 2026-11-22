@@ -1,0 +1,39 @@
+name: Publish OtVPN Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release Tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish Release as github-actions[bot]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Release Bundle
+        env:
+          BUNDLE_URL: ${{ secrets.OTVPN_BUNDLE_URL }}
+          SOURCE_TOKEN: ${{ secrets.OTVPN_SOURCE_TOKEN }}
+        run: |
+          mkdir -p dist
+          curl -sSL -H "Authorization: Bearer ${SOURCE_TOKEN}" \
+               -H "Accept: application/octet-stream" \
+               "${BUNDLE_URL}" -o bundle.tar.gz
+          tar -xzf bundle.tar.gz -C dist/
+
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag }}
+          name: OtVPN ${{ github.event.inputs.tag }}
+          body_path: dist/RELEASE_NOTES.md
+          files: |
+            dist/OtVPN*
+            dist/latest-*.json
+            dist/SHA256SUMS
