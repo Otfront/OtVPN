@@ -1,0 +1,21 @@
+{
+  "endpoints": [
+    {
+      "type": "awg",
+      "tag": "awg",
+      "address": ["10.7.0.2/32"],
+      "private_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "peers": [
+        {
+          "address": "203.0.113.10",
+          "port": 51820,
+          "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "allowed_ips": ["0.0.0.0/0"]
+        }
+      ]
+    }
+  ],
+  "route": {
+    "final": "awg"
+  }
+}

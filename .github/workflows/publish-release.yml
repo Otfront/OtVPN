@@ -4,36 +4,113 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release Tag (e.g. v1.0.0)'
+        description: Tag of the draft containing the signed release artifacts
+        type: string
         required: true
-        default: 'v1.0.0'
+      previous_tag:
+        description: Previously published tag used for the Windows upgrade check
+        type: string
+        required: true
+        default: v1.0.0
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: publish-otvpn
+  cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Publish Release as github-actions[bot]
+  verify:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
+    outputs:
+      checksum: ${{ steps.verify.outputs.checksum }}
+      release_id: ${{ steps.verify.outputs.release_id }}
     steps:
-      - name: Download Release Bundle
+      - name: Verify the draft and its artifacts
+        id: verify
         env:
-          BUNDLE_URL: ${{ secrets.OTVPN_BUNDLE_URL }}
-          SOURCE_TOKEN: ${{ secrets.OTVPN_SOURCE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          PREVIOUS_TAG: ${{ inputs.previous_tag }}
+        shell: bash
         run: |
-          mkdir -p dist
-          curl -sSL -H "Authorization: Bearer ${SOURCE_TOKEN}" \
-               -H "Accept: application/octet-stream" \
-               "${BUNDLE_URL}" -o bundle.tar.gz
-          tar -xzf bundle.tar.gz -C dist/
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$PREVIOUS_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$TAG" != "$PREVIOUS_TAG" ]]
+          previous="$(gh release view "$PREVIOUS_TAG" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')"
+          [[ "$previous" == false ]]
+          release="$(gh release view "$TAG" --json databaseId,isDraft)"
+          [[ "$(jq -r '.isDraft' <<<"$release")" == true ]]
+          version="${TAG#v}"
+          mkdir artifacts
+          gh release download "$TAG" --dir artifacts
+          cd artifacts
+          files=(
+            "OtVPN_${version}_aarch64.dmg" "OtVPN_${version}_aarch64.app.tar.gz"
+            "OtVPN_${version}_aarch64.app.tar.gz.sig" "OtVPN_${version}_x64-setup.exe"
+            "OtVPN_${version}_x64-setup.exe.sig" "OtVPN-${version}-android.apk"
+            latest-android.json latest-otvpn.json source-sha.txt
+          )
+          printf '%s\n' "${files[@]}" | LC_ALL=C sort > ../expected-sums.txt
+          printf '%s\n' "${files[@]}" SHA256SUMS | LC_ALL=C sort > ../expected-assets.txt
+          find . -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort | diff ../expected-assets.txt -
+          awk 'NF != 2 || length($1) != 64 || $1 !~ /^[[:xdigit:]]+$/ { exit 1 } { print $2 }' SHA256SUMS |
+            LC_ALL=C sort | diff ../expected-sums.txt -
+          sha256sum --strict -c SHA256SUMS
+          grep -Ex '[0-9a-f]{40}' source-sha.txt
+          jq -e --arg version "$version" '.version == $version and (.platforms | keys == ["darwin-aarch64", "windows-x86_64"])' latest-otvpn.json >/dev/null
+          jq -e --arg version "$version" '.versionName == $version and (.flavors.otvpn.sha256 | length == 64)' latest-android.json >/dev/null
+          checksum="$(sha256sum SHA256SUMS | cut -d' ' -f1)"
+          echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
+          echo "release_id=$(jq -r '.databaseId' <<<"$release")" >> "$GITHUB_OUTPUT"
 
-      - name: Create or Update GitHub Release
-        uses: softprops/action-gh-release@v2
+  windows-smoke:
+    permissions:
+      contents: write
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
         with:
-          tag_name: ${{ github.event.inputs.tag }}
-          name: OtVPN ${{ github.event.inputs.tag }}
-          body_path: dist/RELEASE_NOTES.md
-          files: |
-            dist/OtVPN*
-            dist/latest-*.json
-            dist/SHA256SUMS
+          persist-credentials: false
+      - name: Verify clean installation and upgrade
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          PREVIOUS_TAG: ${{ inputs.previous_tag }}
+          MANIFEST_SHA: ${{ needs.verify.outputs.checksum }}
+        run: ./scripts/smoke-windows.ps1
+
+  publish:
+    needs: [verify, windows-smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the verified draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          RELEASE_ID: ${{ needs.verify.outputs.release_id }}
+          MANIFEST_SHA: ${{ needs.verify.outputs.checksum }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir artifacts
+          gh release download "$TAG" --dir artifacts
+          cd artifacts
+          printf '%s  SHA256SUMS\n' "$MANIFEST_SHA" | sha256sum --strict -c -
+          sha256sum --strict -c SHA256SUMS
+          { awk '{print $2}' SHA256SUMS; echo SHA256SUMS; } | LC_ALL=C sort > ../expected.txt
+          find . -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort | diff ../expected.txt -
+          gh release view "$TAG" --json databaseId,isDraft --jq "select(.isDraft and .databaseId == $RELEASE_ID).databaseId" | grep -Fx "$RELEASE_ID"
+          gh release edit "$TAG" --draft=false --latest
+          gh release view "$TAG" --json url,isDraft --jq 'select(.isDraft == false).url'
