@@ -48,14 +48,24 @@ jobs:
           [[ "$(jq -r '.isDraft' <<<"$release")" == true ]]
           version="${TAG#v}"
           mkdir artifacts
-          gh release download "$TAG" --dir artifacts
-          cd artifacts
           files=(
             "OtVPN_${version}_aarch64.dmg" "OtVPN_${version}_aarch64.app.tar.gz"
             "OtVPN_${version}_aarch64.app.tar.gz.sig" "OtVPN_${version}_x64-setup.exe"
             "OtVPN_${version}_x64-setup.exe.sig" "OtVPN-${version}-android.apk"
             latest-android.json latest-otvpn.json source-sha.txt
           )
+          expected_count=$(("${#files[@]}" + 1))
+          for attempt in $(seq 1 100); do
+            uploaded="$(gh release view "$TAG" --json assets --jq '[.assets[] | select(.state == "uploaded")] | length')"
+            if [[ "$uploaded" == "$expected_count" ]]; then break; fi
+            if (( uploaded > expected_count || attempt == 100 )); then
+              echo "Expected $expected_count release assets and received $uploaded" >&2
+              exit 1
+            fi
+            sleep 15
+          done
+          gh release download "$TAG" --dir artifacts
+          cd artifacts
           printf '%s\n' "${files[@]}" | LC_ALL=C sort > ../expected-sums.txt
           printf '%s\n' "${files[@]}" SHA256SUMS | LC_ALL=C sort > ../expected-assets.txt
           find . -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort | diff ../expected-assets.txt -
@@ -72,20 +82,21 @@ jobs:
   windows-smoke:
     permissions:
       contents: write
-    needs: verify
     runs-on: windows-latest
+    outputs:
+      checksum: ${{ steps.smoke.outputs.checksum }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Verify clean installation and upgrade
+        id: smoke
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
           PREVIOUS_TAG: ${{ inputs.previous_tag }}
-          MANIFEST_SHA: ${{ needs.verify.outputs.checksum }}
         run: ./scripts/smoke-windows.ps1
 
   publish:
@@ -101,9 +112,11 @@ jobs:
           TAG: ${{ inputs.tag }}
           RELEASE_ID: ${{ needs.verify.outputs.release_id }}
           MANIFEST_SHA: ${{ needs.verify.outputs.checksum }}
+          WINDOWS_MANIFEST_SHA: ${{ needs.windows-smoke.outputs.checksum }}
         shell: bash
         run: |
           set -euo pipefail
+          [[ -n "$MANIFEST_SHA" && "$MANIFEST_SHA" == "$WINDOWS_MANIFEST_SHA" ]]
           mkdir artifacts
           gh release download "$TAG" --dir artifacts
           cd artifacts

@@ -15,9 +15,7 @@ gh release download $env:PREVIOUS_TAG --dir $root --pattern $oldName
 if ($LASTEXITCODE -ne 0) { throw 'Could not download previous installer' }
 Remove-Item Env:GH_TOKEN
 $manifest = Join-Path $root 'SHA256SUMS'
-if ((Get-FileHash $manifest -Algorithm SHA256).Hash -ne $env:MANIFEST_SHA) {
-    throw 'Draft checksum file changed after verification'
-}
+$manifestSha = (Get-FileHash $manifest -Algorithm SHA256).Hash.ToLowerInvariant()
 $expected = (Get-Content $manifest | Where-Object { $_ -match "^[0-9a-f]{64}  $([regex]::Escape($newName))$" }) -split '  '
 if ($expected.Count -ne 2 -or (Get-FileHash (Join-Path $root $newName) -Algorithm SHA256).Hash -ne $expected[0]) {
     throw 'Installer checksum mismatch'
@@ -57,3 +55,4 @@ Install-App $newName
 Assert-NewInstall
 Uninstall-App
 Write-Output "Upgrade verified from $oldVersion to $version"
+"checksum=$manifestSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
