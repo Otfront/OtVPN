@@ -5,7 +5,7 @@
 <h1 align="center">OtVPN</h1>
 
 <p align="center">
-  <strong>Кроссплатформенный VPN и прокси-клиент нового поколения с интерактивным аниме-компаньоном и защитой от глубокого анализа пакетов (DPI)</strong>
+  <strong>Кроссплатформенный VPN и прокси-клиент с оформлением «Бумага»</strong>
 </p>
 
 <p align="center">
@@ -20,18 +20,18 @@
 ## Интерфейс приложения
 
 <p align="center">
-  <img src="assets/screenshots/desktop-otvpn.png" alt="OtVPN Desktop Interface" width="900" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.3);" />
+  <img src="assets/screenshots/desktop-paper.png" alt="OtVPN в оформлении «Бумага»" width="900" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.3);" />
 </p>
 
 ---
 
 ## О проекте
 
-**OtVPN** — высокопроизводительный клиент для обхода цензуры и безопасного шифрования интернет-трафика, объединяющий современное сетевое ядро на базе `mbox` и оригинальный кибер-аниме стиль оформления.
+**OtVPN** — высокопроизводительный клиент для обхода цензуры и безопасного шифрования интернет-трафика, объединяющий современное сетевое ядро на базе `mbox` и оформление «Бумага» с чернильной иллюстрацией. Светлый и тёмный варианты доступны на Android, macOS и Windows.
 
 ### Ключевые особенности
 
-- 👁️ **Интерактивный компаньон**: Анимированный глаз в реальном времени отслеживает курсор мыши и визуально отображает статус туннеля и здоровье соединения.
+- 👁️ **Интерактивный компаньон в теме EyeVPN**: Анимированный глаз в реальном времени отслеживает курсор мыши и визуально отображает статус туннеля и здоровье соединения.
 - ⚡ **Мультипротокольное ядро**:
   - **Mieru (v3.38.0)** — высокоэффективная маскировка под случайный TCP/UDP трафик с полной устойчивостью к активному зондированию цензоров.
   - **Hysteria 2** — сверхскоростной протокол на базе модифицированного QUIC с кастомным контролем перегрузок для каналов с высоким packet loss.
@@ -47,7 +47,7 @@
 
 ## Состояния интерактивного компаньона
 
-Интерактивный аниме-глаз мгновенно информирует вас о состоянии сети:
+В альтернативной теме EyeVPN интерактивный аниме-глаз информирует вас о состоянии сети:
 
 | Состояние | Визуальный индикатор | Описание |
 |---|:---:|---|
@@ -57,14 +57,14 @@
 
 ---
 
-## Загрузка последнего релиза (v1.0.0)
+## Загрузка последнего релиза (v1.7.0)
 
 | Платформа | Файл установки | Описание / Архитектура |
 |---|---|---|
-| **macOS** | [OtVPN_1.0.0_aarch64.dmg](https://github.com/Otfront/OtVPN/releases/download/v1.0.0/OtVPN_1.0.0_aarch64.dmg) | Apple Silicon (M1 / M2 / M3 / M4) |
-| **Windows** | [OtVPN_1.0.0_x64-setup.exe](https://github.com/Otfront/OtVPN/releases/download/v1.0.0/OtVPN_1.0.0_x64-setup.exe) | Установщик для Windows 10 / 11 (x64) |
-| **Android** | [OtVPN-1.0.0-android.apk](https://github.com/Otfront/OtVPN/releases/download/v1.0.0/OtVPN-1.0.0-android.apk) | APK-пакет для Android 8.0+ (ARM64 / x86_64) |
-| **Контрольные суммы** | [SHA256SUMS](https://github.com/Otfront/OtVPN/releases/download/v1.0.0/SHA256SUMS) | Хеши для проверки подлинности сборок |
+| **macOS** | [OtVPN_1.7.0_aarch64.dmg](https://github.com/Otfront/OtVPN/releases/download/v1.7.0/OtVPN_1.7.0_aarch64.dmg) | Apple Silicon (M1 / M2 / M3 / M4) |
+| **Windows** | [OtVPN_1.7.0_x64-setup.exe](https://github.com/Otfront/OtVPN/releases/download/v1.7.0/OtVPN_1.7.0_x64-setup.exe) | Установщик для Windows 10 / 11 (x64) |
+| **Android** | [OtVPN-1.7.0-android.apk](https://github.com/Otfront/OtVPN/releases/download/v1.7.0/OtVPN-1.7.0-android.apk) | APK-пакет для Android 8.0+ (ARM64 / x86_64) |
+| **Контрольные суммы** | [SHA256SUMS](https://github.com/Otfront/OtVPN/releases/download/v1.7.0/SHA256SUMS) | Хеши для проверки подлинности сборок |
 
 > Архив всех релизов и история версий доступны в разделе [GitHub Releases](https://github.com/Otfront/OtVPN/releases).
 
@@ -82,7 +82,7 @@ shasum -a 256 -c SHA256SUMS
 sha256sum -c SHA256SUMS
 
 # Windows (PowerShell)
-Get-FileHash -Algorithm SHA256 OtVPN_1.0.0_x64-setup.exe
+Get-FileHash -Algorithm SHA256 OtVPN_1.7.0_x64-setup.exe
 ```
 
 ---
