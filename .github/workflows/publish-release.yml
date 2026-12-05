@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag of the draft containing the signed release artifacts
+        description: Tag of the bot-owned draft created by Prepare OtVPN Release as Bot
         type: string
         required: true
       previous_tag:
@@ -44,8 +44,8 @@ jobs:
           [[ "$TAG" != "$PREVIOUS_TAG" ]]
           previous="$(gh release view "$PREVIOUS_TAG" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')"
           [[ "$previous" == false ]]
-          release="$(gh release view "$TAG" --json databaseId,isDraft)"
-          [[ "$(jq -r '.isDraft' <<<"$release")" == true ]]
+          release="$(gh release view "$TAG" --json author,databaseId,isDraft)"
+          jq -e '.isDraft and .author.login == "github-actions[bot]"' <<<"$release" >/dev/null
           version="${TAG#v}"
           mkdir artifacts
           files=(
@@ -126,4 +126,4 @@ jobs:
           find . -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort | diff ../expected.txt -
           gh release view "$TAG" --json databaseId,isDraft --jq "select(.isDraft and .databaseId == $RELEASE_ID).databaseId" | grep -Fx "$RELEASE_ID"
           gh release edit "$TAG" --draft=false --latest
-          gh release view "$TAG" --json url,isDraft --jq 'select(.isDraft == false).url'
+          gh release view "$TAG" --json author,url,isDraft | jq -er 'select(.isDraft == false and .author.login == "github-actions[bot]").url'

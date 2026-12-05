@@ -1,0 +1,40 @@
+name: Prepare OtVPN Release as Bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_tag:
+        description: Tag of the release or staging draft holding the signed artifacts
+        type: string
+        required: true
+      tag:
+        description: Stable version tag for the bot-owned release
+        type: string
+        required: true
+      replace_published:
+        description: Replace an existing stable release with a verified bot-owned copy
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-otvpn
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Create and verify the bot-owned draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_TAG: ${{ inputs.source_tag }}
+          TAG: ${{ inputs.tag }}
+          REPLACE_PUBLISHED: ${{ inputs.replace_published }}
+        run: bash scripts/prepare-bot-release.sh
