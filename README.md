@@ -57,14 +57,14 @@
 
 ---
 
-## Загрузка последнего релиза (v1.7.0)
+## Загрузка последнего релиза (v1.8.0)
 
 | Платформа | Файл установки | Описание / Архитектура |
 |---|---|---|
-| **macOS** | [OtVPN_1.7.0_aarch64.dmg](https://github.com/Otfront/OtVPN/releases/download/v1.7.0/OtVPN_1.7.0_aarch64.dmg) | Apple Silicon (M1 / M2 / M3 / M4) |
-| **Windows** | [OtVPN_1.7.0_x64-setup.exe](https://github.com/Otfront/OtVPN/releases/download/v1.7.0/OtVPN_1.7.0_x64-setup.exe) | Установщик для Windows 10 / 11 (x64) |
-| **Android** | [OtVPN-1.7.0-android.apk](https://github.com/Otfront/OtVPN/releases/download/v1.7.0/OtVPN-1.7.0-android.apk) | APK-пакет для Android 8.0+ (ARM64 / x86_64) |
-| **Контрольные суммы** | [SHA256SUMS](https://github.com/Otfront/OtVPN/releases/download/v1.7.0/SHA256SUMS) | Хеши для проверки подлинности сборок |
+| **macOS** | [OtVPN_1.8.0_aarch64.dmg](https://github.com/Otfront/OtVPN/releases/download/v1.8.0/OtVPN_1.8.0_aarch64.dmg) | Apple Silicon (M1 / M2 / M3 / M4) |
+| **Windows** | [OtVPN_1.8.0_x64-setup.exe](https://github.com/Otfront/OtVPN/releases/download/v1.8.0/OtVPN_1.8.0_x64-setup.exe) | Установщик для Windows 10 / 11 (x64) |
+| **Android** | [OtVPN-1.8.0-android.apk](https://github.com/Otfront/OtVPN/releases/download/v1.8.0/OtVPN-1.8.0-android.apk) | APK-пакет для Android 8.0+ (ARM64 / x86_64) |
+| **Контрольные суммы** | [SHA256SUMS](https://github.com/Otfront/OtVPN/releases/download/v1.8.0/SHA256SUMS) | Хеши для проверки подлинности сборок |
 
 > Архив всех релизов и история версий доступны в разделе [GitHub Releases](https://github.com/Otfront/OtVPN/releases).
 
@@ -82,7 +82,7 @@ shasum -a 256 -c SHA256SUMS
 sha256sum -c SHA256SUMS
 
 # Windows (PowerShell)
-Get-FileHash -Algorithm SHA256 OtVPN_1.7.0_x64-setup.exe
+Get-FileHash -Algorithm SHA256 OtVPN_1.8.0_x64-setup.exe
 ```
 
 ---
