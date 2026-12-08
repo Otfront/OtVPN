@@ -47,9 +47,12 @@ gh release download "$SOURCE_TAG" --dir "$work/assets"
 (
   cd "$work/assets"
   files=(
-    "OtVPN_${version}_aarch64.dmg" "OtVPN_${version}_aarch64.app.tar.gz"
-    "OtVPN_${version}_aarch64.app.tar.gz.sig" "OtVPN_${version}_x64-setup.exe"
-    "OtVPN_${version}_x64-setup.exe.sig" "OtVPN-${version}-android.apk"
+    "OtVPN-${version}-macos-arm64.dmg" "OtVPN-${version}-macos-arm64.app.tar.gz"
+    "OtVPN-${version}-macos-arm64.app.tar.gz.sig" "OtVPN-${version}-windows-x64-setup.exe"
+    "OtVPN-${version}-windows-x64-setup.exe.sig" "OtVPN-${version}-android-universal.apk"
+    "OtVPN-${version}-linux-ubuntu-24.04-amd64.deb" "OtVPN-${version}-linux-ubuntu-24.04-amd64.deb.sig"
+    "OtVPN-${version}-linux-debian-13-amd64.deb" "OtVPN-${version}-linux-debian-13-amd64.deb.sig"
+    "OtVPN-${version}-linux-arch-x86_64.pkg.tar.zst" "OtVPN-${version}-linux-arch-x86_64.pkg.tar.zst.sig"
     latest-android.json latest-otvpn.json source-sha.txt
   )
   printf '%s\n' "${files[@]}" | LC_ALL=C sort > "$work/expected-sums"

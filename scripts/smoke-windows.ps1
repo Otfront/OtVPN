@@ -7,12 +7,16 @@ $oldVersion = $env:PREVIOUS_TAG.Substring(1)
 $root = Join-Path $env:RUNNER_TEMP 'otvpn-install-smoke'
 $installDir = Join-Path $root 'app'
 New-Item -ItemType Directory -Force $root | Out-Null
-$newName = "OtVPN_${version}_x64-setup.exe"
-$oldName = "OtVPN_${oldVersion}_x64-setup.exe"
+$newName = "OtVPN-${version}-windows-x64-setup.exe"
+$oldCandidates = @("OtVPN-${oldVersion}-windows-x64-setup.exe", "OtVPN_${oldVersion}_x64-setup.exe")
 gh release download $env:TAG --dir $root --pattern $newName --pattern SHA256SUMS
 if ($LASTEXITCODE -ne 0) { throw 'Could not download draft installer' }
-gh release download $env:PREVIOUS_TAG --dir $root --pattern $oldName
-if ($LASTEXITCODE -ne 0) { throw 'Could not download previous installer' }
+$oldName = $null
+foreach ($candidate in $oldCandidates) {
+    gh release download $env:PREVIOUS_TAG --dir $root --pattern $candidate 2>$null
+    if ($LASTEXITCODE -eq 0 -and (Test-Path (Join-Path $root $candidate))) { $oldName = $candidate; break }
+}
+if (-not $oldName) { throw 'Could not download previous installer' }
 Remove-Item Env:GH_TOKEN
 $manifest = Join-Path $root 'SHA256SUMS'
 $manifestSha = (Get-FileHash $manifest -Algorithm SHA256).Hash.ToLowerInvariant()
