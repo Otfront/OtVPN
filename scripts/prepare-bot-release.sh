@@ -20,7 +20,7 @@ gh release view "$SOURCE_TAG" --json databaseId --jq .databaseId > "$work/source
 old_id=$(cat "$work/source-id")
 release_by_id "$old_id" > "$work/source.json"
 asset_digests < "$work/source.json" > "$work/expected.json"
-title=$(jq -r '.name' "$work/source.json")
+title="OtVPN $TAG"
 jq -r '.body // ""' "$work/source.json" > "$work/notes.md"
 draft_tag=$TAG
 
